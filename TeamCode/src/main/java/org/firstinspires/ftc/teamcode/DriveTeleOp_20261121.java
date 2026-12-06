@@ -28,6 +28,7 @@ public class DriveTeleOp_20261121 extends LinearOpMode {
         backLeftMotor.setDirection(DcMotorSimple.Direction.REVERSE);
 
         DcMotor pollenShooter = hardwareMap.dcMotor.get("shooterPollenMotor");
+        pollenShooter.setDirection(DcMotorSimple.Direction.REVERSE);
 //        DcMotor nectarShooter = hardwareMap.dcMotor.get("shooterNectarMotor");
 //        nectarShooter.setDirection(DcMotorSimple.Direction.REVERSE);
 
@@ -67,10 +68,11 @@ public class DriveTeleOp_20261121 extends LinearOpMode {
             return;
         }
 
-        double intakePower = 0.8;
-        double transportPower = 1;
-        double pollenShooterPower = 0.85;
+        double intakePower = 0.6;
+        double transportPower = 0.9;
+        double pollenShooterPower = 0.65;
         double nectarShooterPower = 0;
+        boolean intakeOn = false;
 
         while (opModeIsActive()) {
 
@@ -119,9 +121,33 @@ public class DriveTeleOp_20261121 extends LinearOpMode {
             frontRightMotor.setPower(frontRightPower);
             backRightMotor.setPower(backRightPower);
 
+            if (gamepad1.right_bumper) {
+                if (gamepad1.circleWasPressed()) {
+                    pollenShooterPower += 0.01;
+                    pollenShooter.setPower(pollenShooterPower);
+                }
+
+                if (gamepad1.triangleWasPressed()) {
+                    pollenShooterPower -= 0.01;
+                    pollenShooter.setPower(pollenShooterPower);
+                }
+            }
+            else {
+                if (gamepad1.circleWasPressed()) {
+                    pollenShooterPower += 0.01;
+                    pollenShooter.setPower(pollenShooterPower);
+                }
+
+                if (gamepad1.triangleWasPressed()) {
+                    pollenShooterPower -= 0.01;
+                    pollenShooter.setPower(pollenShooterPower);
+                }
+            }
+
 
             if (gamepad1.dpad_right) {
                 intakeMotor.setPower(intakePower);
+                intakeOn = true;
             }
 
             if (gamepad1.right_trigger > 0.2) {
@@ -131,9 +157,15 @@ public class DriveTeleOp_20261121 extends LinearOpMode {
                 transportMotor.setPower(0);
             }
 
-            if (gamepad1.left_trigger > 0.2) {
+            if (gamepad1.left_bumper) {
                 intakeMotor.setPower(-intakePower);
                 transportMotor.setPower(-transportPower);
+            }
+            else if (intakeOn) {
+                intakeMotor.setPower(intakePower);
+            }
+            else if (!intakeOn) {
+                intakeMotor.setPower(0);
             }
 
             if (gamepad1.dpad_up) {
@@ -146,6 +178,7 @@ public class DriveTeleOp_20261121 extends LinearOpMode {
                 pollenShooter.setPower(0);
 //                nectarShooter.setPower(0);
                 intakeMotor.setPower(0);
+                intakeOn = false;
             }
 
             if (gamepad1.options) {
@@ -163,8 +196,10 @@ public class DriveTeleOp_20261121 extends LinearOpMode {
             telemetry.addData("BackRight Motor Position", "%d", backRightMotor.getCurrentPosition());
 
             telemetry.addData("Intake Power", "%.1f", intakePower * 100);
+            telemetry.addData("Transport Power", "%.1f", transportPower * 100);
             telemetry.addData("Shooter Power", "%.1f", pollenShooterPower * 100);
             telemetry.addData("IntakePwr", intakeMotor.getPower());
+
             telemetry.addData("PollenShooterPwr", pollenShooter.getPower());
 //            telemetry.addData("NectarShooterPwr", nectarShooter.getPower());
 
